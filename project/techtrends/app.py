@@ -22,6 +22,10 @@ def get_post(post_id):
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your secret key'
 
+@app.route('/healthz')
+def healthz():
+    return jsonify(result='OK - healthy'), 200
+
 # Define the main route of the web application 
 @app.route('/')
 def index():
