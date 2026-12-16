@@ -16,3 +16,10 @@ number of posts in the database, and `db_connection_count`, the total number of
 successful connections opened by the application process. This includes the
 connection used by the metrics request itself. The connection count resets when
 the process restarts and is tracked separately for each worker process.
+
+## Logging
+
+Python logging is configured at the `DEBUG` level and writes to STDOUT. Each log
+line includes a timestamp, severity, logger name, and message. The application
+logs article retrieval and creation with the article title, missing articles
+returned as HTTP 404, and visits to the About Us page.

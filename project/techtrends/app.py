@@ -1,8 +1,18 @@
+import logging
 import sqlite3
+import sys
 from threading import Lock
 
 from flask import Flask, jsonify, json, render_template, request, url_for, redirect, flash
 from werkzeug.exceptions import abort
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    stream=sys.stdout,
+    format='%(asctime)s %(levelname)s:%(name)s:%(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S',
+    force=True,
+)
 
 # Count successful database connections for this application process.
 db_connection_count = 0
@@ -60,13 +70,16 @@ def index():
 def post(post_id):
     post = get_post(post_id)
     if post is None:
+      app.logger.warning('Article with ID %s not found; returning 404.', post_id)
       return render_template('404.html'), 404
     else:
+      app.logger.info('Article "%s" retrieved!', post['title'])
       return render_template('post.html', post=post)
 
 # Define the About Us page
 @app.route('/about')
 def about():
+    app.logger.info('About Us page retrieved!')
     return render_template('about.html')
 
 # Define the post creation functionality 
@@ -85,6 +98,7 @@ def create():
             connection.commit()
             connection.close()
 
+            app.logger.info('Article "%s" created!', title)
             return redirect(url_for('index'))
 
     return render_template('create.html')
