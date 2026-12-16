@@ -1,13 +1,21 @@
 import sqlite3
+from threading import Lock
 
 from flask import Flask, jsonify, json, render_template, request, url_for, redirect, flash
 from werkzeug.exceptions import abort
 
+# Count successful database connections for this application process.
+db_connection_count = 0
+db_connection_count_lock = Lock()
+
 # Function to get a database connection.
 # This function connects to database with the name `database.db`
 def get_db_connection():
+    global db_connection_count
     connection = sqlite3.connect('database.db')
     connection.row_factory = sqlite3.Row
+    with db_connection_count_lock:
+        db_connection_count += 1
     return connection
 
 # Function to get a post using its ID
@@ -25,6 +33,18 @@ app.config['SECRET_KEY'] = 'your secret key'
 @app.route('/healthz')
 def healthz():
     return jsonify(result='OK - healthy'), 200
+
+@app.route('/metrics')
+def metrics():
+    connection = get_db_connection()
+    try:
+        post_count = connection.execute('SELECT COUNT(*) FROM posts').fetchone()[0]
+    finally:
+        connection.close()
+
+    with db_connection_count_lock:
+        connection_count = db_connection_count
+    return jsonify(db_connection_count=connection_count, post_count=post_count), 200
 
 # Define the main route of the web application 
 @app.route('/')
